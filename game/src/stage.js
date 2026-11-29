@@ -67,5 +67,21 @@ export function drawStage(ctx, time, shakeX, shakeY) {
   for (let x = 40; x < 1280; x += 130) ctx.fillRect(x, 420, 70, 4);
   ctx.fillStyle = 'rgba(255,255,255,0.12)';
   for (let x = 90; x < 1280; x += 130) ctx.fillRect(x, 404, 4, 4);
+  // Drifting embers over the Broken Span: slow warm motes rising off the
+  // river, purely ambient. Deterministic from `time` (fixed seeds, no
+  // randomness), so screenshot scenes stay reproducible.
+  for (let i = 0; i < 12; i += 1) {
+    const seed = i * 137.5;
+    const cycle = 540 + (i % 5) * 90; // frames for one rise
+    const t = (time + seed) % cycle;
+    const y = 392 - (t / cycle) * 270;
+    const x = 50 + ((seed * 7.31) % 1180) + Math.sin((time + seed) * 0.02) * 12;
+    ctx.globalAlpha = 0.18 + 0.3 * (0.5 + 0.5 * Math.sin(time * 0.05 + i * 1.7));
+    ctx.fillStyle = '#ffb36b';
+    ctx.beginPath();
+    ctx.arc(x, y, 1.5 + (i % 3) * 0.5, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.globalAlpha = 1;
   ctx.restore();
 }

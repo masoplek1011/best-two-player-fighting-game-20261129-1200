@@ -28,7 +28,15 @@ export function drawFighter(ctx, f, time) {
   const w = f.def.width;
   const baseY = f.y;
   const dir = f.facing;
-  const bob = f.state === 'idle' ? Math.sin(time * 0.12 + (f.def.id === 'veyra' ? 0 : 2)) * 2 : 0;
+  // Breathing sway: a slow idle breath, and a small step-synced bob while
+  // walking, so the fighters never read as frozen cut-outs. Upper body only
+  // (torso/head/arms ride topY); the legs stay planted on the deck.
+  const bobPhase = f.def.id === 'veyra' ? 0 : 2;
+  const bob = f.state === 'idle'
+    ? Math.sin(time * 0.12 + bobPhase) * 2
+    : f.state === 'walk'
+      ? Math.sin(time * 0.35 + bobPhase) * 2
+      : 0;
   const crouch = f.crouching || f.state === 'crouch';
   const topY = baseY - h + bob;
   const ext = attackExtension(f);
